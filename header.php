@@ -39,7 +39,8 @@ $dynamic_menu_html .= '
 </li>
 <li class="menu-item"><a href="'.$SITE_URL.'/blog">Blog</a></li>
 <li class="menu-item"><a href="'.$SITE_URL.'/contact_us.php">Contact us</a></li>
-<li class="menu-item"><a href="'.$SITE_URL.'/donate_us.php" style="background:#fdc800; padding:10px; border-radius:10px;"><blink>Donate us</blink></a></li>
+<li class="menu-item"><a href="'.$SITE_URL.'/donate_us.php" class="donate-blink-btn" style="background:#fdc800; color:#002147; font-weight:700; padding:10px 16px; border-radius:10px; animation: donatePulse 1.2s infinite ease-in-out;">Donate us</a></li>
+<style>@keyframes donatePulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(253, 200, 0, 0.7); } 50% { opacity: 0.65; box-shadow: 0 0 12px 4px rgba(253, 200, 0, 0.85); } }</style>
 ';
 ?>
 <header id="masthead" class="site-header">

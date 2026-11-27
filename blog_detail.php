@@ -932,8 +932,17 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
                                  class="article-featured-media">
                         <?php endif; ?>
 
+                        <!-- Auto-Generated Table of Contents -->
+                        <div id="article_toc_box" class="d-none mb-4 p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-dark" style="font-size: 14.5px;"><i class="fas fa-list-ul text-primary me-2"></i>Table of Contents</span>
+                                <button type="button" class="btn btn-sm btn-link text-muted text-decoration-none p-0" onclick="document.getElementById('article_toc_list').classList.toggle('d-none')">Toggle</button>
+                            </div>
+                            <ul id="article_toc_list" class="list-unstyled mb-0 ps-2" style="font-size: 14px; line-height: 1.8;"></ul>
+                        </div>
+
                         <!-- Full Content -->
-                        <div class="article-content">
+                        <div class="article-content" id="article_content_body">
                             <?php echo $blog['content']; ?>
                         </div>
 
@@ -1125,6 +1134,41 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
             }, 2500);
         });
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var contentEl = document.getElementById('article_content_body');
+        var tocBox = document.getElementById('article_toc_box');
+        var tocList = document.getElementById('article_toc_list');
+        if (!contentEl || !tocBox || !tocList) return;
+
+        var headings = contentEl.querySelectorAll('h2, h3');
+        if (headings.length >= 2) {
+            headings.forEach(function(h, idx) {
+                var text = h.textContent.trim();
+                if (!text) return;
+                if (!h.id) {
+                    h.id = 'sec-' + (idx + 1);
+                }
+                var li = document.createElement('li');
+                if (h.tagName === 'H3') {
+                    li.style.paddingLeft = '16px';
+                }
+                var a = document.createElement('a');
+                a.href = '#' + h.id;
+                a.textContent = text;
+                a.className = 'text-decoration-none text-primary fw-medium';
+                a.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+                li.appendChild(a);
+                tocList.appendChild(li);
+            });
+            if (tocList.children.length >= 2) {
+                tocBox.classList.remove('d-none');
+            }
+        }
+    });
     </script>
 </body>
 </html>

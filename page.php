@@ -22,15 +22,21 @@ if ($result->num_rows > 0) {
 <!doctype html>
 <html lang="en-US">
 <head>
-    <?php include('csslink.php'); ?>
-    
-    <!-- Dynamic SEO Meta Tags -->
-    <?php if ($res): ?>
-        <title><?php echo htmlspecialchars($res['title'] ? $res['title'] : $res['name']); ?> - <?php echo $SITE_TITLE; ?></title>
-        <meta name="description" content="<?php echo htmlspecialchars(strip_tags(substr($res['des'], 0, 160))); ?>">
-    <?php else: ?>
-        <title>Page Not Found - <?php echo $SITE_TITLE; ?></title>
-    <?php endif; ?>
+    <?php
+    $custom_seo = true;
+    include('csslink.php');
+    $page_seo_title = htmlspecialchars(!empty($res['title']) ? $res['title'] : $res['name']) . ' | ' . htmlspecialchars($SITE_NAME ?? 'LKVM');
+    $page_seo_desc = htmlspecialchars(mb_substr(trim(strip_tags($res['des'] ?? '')), 0, 160));
+    $page_canonical = $SITE_URL . '/' . urlencode($res['slug']);
+    ?>
+    <title><?php echo $page_seo_title; ?></title>
+    <meta name="description" content="<?php echo $page_seo_desc; ?>">
+    <link rel="canonical" href="<?php echo htmlspecialchars($page_canonical); ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<?php echo htmlspecialchars($page_canonical); ?>">
+    <meta property="og:title" content="<?php echo $page_seo_title; ?>">
+    <meta property="og:description" content="<?php echo $page_seo_desc; ?>">
+    <meta property="og:image" content="<?php echo !empty($settings['og_image']) ? htmlspecialchars($settings['og_image']) : $SITE_URL . '/images/logo.png'; ?>">
 
     <style id='eikra-style-inline-css' type='text/css'>
         .entry-banner {
@@ -42,6 +48,22 @@ if ($result->num_rows > 0) {
         }
         #learn-press-block-content span {
             background-image: url("images/preloader.gif");
+        }
+        /* Clean CMS Page Typography */
+        .entry-content p {
+            margin-bottom: 14px;
+            line-height: 1.75;
+        }
+        .entry-content ul, .entry-content ol {
+            margin: 8px 0 16px 0;
+            padding-left: 26px;
+        }
+        .entry-content li {
+            margin-bottom: 6px !important;
+            padding-left: 4px !important;
+            line-height: 1.65 !important;
+            font-size: 16px !important;
+            font-weight: 400 !important;
         }
     </style>
 </head>

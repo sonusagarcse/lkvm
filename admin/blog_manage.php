@@ -6,21 +6,30 @@ require_once '../connection.php';
 $message = '';
 $error = '';
 
-// Handle Delete
-if (isset($_GET['delete'])) {
-    $del_id = intval($_GET['delete']);
-    // Fetch image to delete
-    $q = mysqli_query($con, "SELECT featured_image FROM blogs WHERE id = $del_id");
-    if ($q && $r = mysqli_fetch_assoc($q)) {
-        if (!empty($r['featured_image']) && file_exists('../uploads/' . $r['featured_image'])) {
-            @unlink('../uploads/' . $r['featured_image']);
-        }
+// Handle Delete (POST + CSRF Protected)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_blog_id'])) {
+    if (!verify_csrf_token()) {
+        die("CSRF validation failed.");
     }
-    if (mysqli_query($con, "DELETE FROM blogs WHERE id = $del_id")) {
+    $del_id = intval($_POST['delete_blog_id']);
+    $stmt_img = $con->prepare("SELECT featured_image FROM blogs WHERE id = ?");
+    $stmt_img->bind_param("i", $del_id);
+    $stmt_img->execute();
+    $r = $stmt_img->get_result()->fetch_assoc();
+    $stmt_img->close();
+
+    if ($r && !empty($r['featured_image']) && file_exists('../uploads/' . $r['featured_image'])) {
+        @unlink('../uploads/' . $r['featured_image']);
+    }
+
+    $stmt_del = $con->prepare("DELETE FROM blogs WHERE id = ?");
+    $stmt_del->bind_param("i", $del_id);
+    if ($stmt_del->execute()) {
         $message = "Blog post deleted successfully.";
     } else {
         $error = "Failed to delete blog post.";
     }
+    $stmt_del->close();
 }
 
 // Handle Status Toggle
@@ -325,9 +334,13 @@ require_once 'includes/header.php';
                                 <a href="blog_edit?id=<?php echo $blog['id']; ?>" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="Edit Article & SEO">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <a href="blog_manage?delete=<?php echo $blog['id']; ?>" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Delete this blog permanently?');" title="Delete">
-                                    <i class="fas fa-trash"></i>
-                                </a>
+                                <form method="POST" action="" class="d-inline" onsubmit="return confirm('Delete this blog permanently?');">
+                                    <?php echo csrf_field(); ?>
+                                    <input type="hidden" name="delete_blog_id" value="<?php echo $blog['id']; ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endwhile; ?>

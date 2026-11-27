@@ -24,8 +24,13 @@ $is_homepage = ($current_page_file === 'index.php' || $current_page_file === '')
 <meta name="author" content="<?php echo htmlspecialchars($SITE_NAME); ?>">
 
 <!-- Open Graph / Facebook -->
+<?php
+$current_req_path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$canonical_default = $SITE_URL . (strpos($current_req_path, '/lkvm/') === 0 ? substr($current_req_path, 5) : $current_req_path);
+?>
+<link rel="canonical" href="<?php echo htmlspecialchars($canonical_default); ?>">
 <meta property="og:type" content="website">
-<meta property="og:url" content="<?php echo $SITE_URL; ?>">
+<meta property="og:url" content="<?php echo htmlspecialchars($canonical_default); ?>">
 <meta property="og:title" content="<?php echo(isset($page_title) ? htmlspecialchars($page_title) . " | " : "") . htmlspecialchars($SITE_NAME); ?>">
 <meta property="og:description" content="<?php echo htmlspecialchars($settings['meta_description'] ?? ''); ?>">
 <meta property="og:image" content="<?php echo !empty($settings['og_image']) ? $settings['og_image'] : $SITE_URL . '/images/logo.png'; ?>">

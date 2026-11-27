@@ -24,7 +24,7 @@ background-image: url("images/preloader.gif");
 </style>
 </head>
 <body class="home page-template-default page page-id-54 wp-embed-responsive theme-eikra woocommerce-no-js Eikra-version-4.4.6 header-style-9 footer-style-2 has-topbar topbar-style-7 no-sidebar rt-course-grid-view product-grid-view wpb-js-composer js-comp-ver-6.9.0 vc_responsive">
-<?//php include('loader.php');?>
+<?php // include('loader.php');?>
 <div id="page" class="site">
 <?php include('header.php');?>
 

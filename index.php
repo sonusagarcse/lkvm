@@ -11,11 +11,22 @@ header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 300) . ' GMT');
 
 <head>
     <?php include('csslink.php'); ?>
+    <!-- Organization Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "name": <?php echo json_encode($SITE_NAME ?? 'Lok Kala Vikas Manch (LKVM)'); ?>,
+        "url": "<?php echo $SITE_URL; ?>",
+        "logo": "<?php echo $SITE_URL; ?>/images/logo.png",
+        "description": <?php echo json_encode($settings['meta_description'] ?? 'Lok Kala Vikas Manch (LKVM) provides computer education, digital literacy, and vocational training across Bihar.'); ?>
+    }
+    </script>
 </head>
 
 <body
     class="home page-template-default page page-id-54 wp-embed-responsive theme-eikra woocommerce-no-js Eikra-version-4.4.6 header-style-9 footer-style-2 has-topbar topbar-style-7 no-sidebar rt-course-grid-view product-grid-view wpb-js-composer js-comp-ver-6.9.0 vc_responsive">
-    <?//php include('loader.php'); ?>
+    <?php // include('loader.php'); ?>
     <div id="page" class="site">
         <?php include('header.php'); ?>
         <div id="content" class="site-content">

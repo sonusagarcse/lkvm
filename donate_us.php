@@ -100,7 +100,7 @@ background-image: url("images/preloader.gif");
 		</div>
 		<div class="col-lg-6 col-md-6 col-sm-6">
 			<div class="form-group">
-				<p><input class="wpcf7-form-control form-control" placeholder="PAN Number*" type="text" name="pan" /></p>
+				<p><input class="wpcf7-form-control form-control" placeholder="PAN Number (Optional)" type="text" name="pan" /></p>
 			</div>
 		</div>
 		<div class="col-lg-6 col-md-6 col-sm-6">

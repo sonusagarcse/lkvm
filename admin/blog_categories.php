@@ -18,7 +18,7 @@ function slugify($text) {
 }
 
 // Handle Add / Edit
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_category'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['save_category']) || isset($_POST['name']))) {
     if (!verify_csrf_token()) {
         die("CSRF validation failed.");
     }
@@ -72,21 +72,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_category'])) {
     }
 }
 
-// Handle Delete
-if (isset($_GET['delete'])) {
-    $del_id = intval($_GET['delete']);
-    // Check if posts exist
-    $check_posts = mysqli_query($con, "SELECT COUNT(*) FROM blogs WHERE category_id = $del_id");
-    $p_count = mysqli_fetch_row($check_posts)[0] ?? 0;
+// Handle Delete (POST + CSRF Protected)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_category_id'])) {
+    if (!verify_csrf_token()) {
+        die("CSRF validation failed.");
+    }
+    $del_id = intval($_POST['delete_category_id']);
+    $stmt_cnt = $con->prepare("SELECT COUNT(*) FROM blogs WHERE category_id = ?");
+    $stmt_cnt->bind_param("i", $del_id);
+    $stmt_cnt->execute();
+    $p_count = $stmt_cnt->get_result()->fetch_row()[0] ?? 0;
+    $stmt_cnt->close();
 
     if ($p_count > 0) {
         $error = "Cannot delete category! It contains {$p_count} blog post(s). Please reassign or delete them first.";
     } else {
-        if (mysqli_query($con, "DELETE FROM blog_categories WHERE id = $del_id")) {
+        $stmt_del = $con->prepare("DELETE FROM blog_categories WHERE id = ?");
+        $stmt_del->bind_param("i", $del_id);
+        if ($stmt_del->execute()) {
             $message = "Category deleted successfully.";
         } else {
             $error = "Failed to delete category.";
         }
+        $stmt_del->close();
     }
 }
 
@@ -189,11 +197,13 @@ require_once 'includes/header.php';
                                         onclick='openEditModal(<?php echo json_encode($cat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>)'>
                                     <i class="fas fa-edit"></i> Edit
                                 </button>
-                                <a href="blog_categories?delete=<?php echo $cat['id']; ?>" 
-                                   class="btn btn-sm btn-outline-danger rounded-pill" 
-                                   onclick="return confirm('Are you sure you want to delete this category?');">
-                                    <i class="fas fa-trash"></i>
-                                </a>
+                                <form method="POST" action="" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this category?');">
+                                    <?php echo csrf_field(); ?>
+                                    <input type="hidden" name="delete_category_id" value="<?php echo $cat['id']; ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endwhile; ?>
@@ -257,7 +267,13 @@ require_once 'includes/header.php';
 </div>
 
 <script>
-const categoryModal = new bootstrap.Modal(document.getElementById('categoryModal'));
+let categoryModal = null;
+function getCategoryModal() {
+    if (!categoryModal && typeof bootstrap !== 'undefined') {
+        categoryModal = new bootstrap.Modal(document.getElementById('categoryModal'));
+    }
+    return categoryModal;
+}
 const catId = document.getElementById('cat_id');
 const catName = document.getElementById('cat_name');
 const catSlug = document.getElementById('cat_slug');
@@ -287,7 +303,8 @@ function openAddModal() {
     catDesc.value = '';
     catStatus.checked = true;
     modalTitle.innerHTML = '<i class="fas fa-plus text-primary me-2"></i>Add Blog Category';
-    categoryModal.show();
+    const modal = getCategoryModal();
+    if (modal) modal.show();
 }
 
 function openEditModal(cat) {
@@ -297,7 +314,8 @@ function openEditModal(cat) {
     catDesc.value = cat.description || '';
     catStatus.checked = cat.status == 1;
     modalTitle.innerHTML = '<i class="fas fa-edit text-primary me-2"></i>Edit Category: ' + cat.name;
-    categoryModal.show();
+    const modal = getCategoryModal();
+    if (modal) modal.show();
 }
 </script>
 
