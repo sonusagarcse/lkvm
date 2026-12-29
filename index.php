@@ -46,7 +46,6 @@ header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 300) . ' GMT');
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>
     </script>
-    <script data-cfasync="false" src="https://afders.org/1/d54e8234aee8f7122cbd91b05b41b557"></script>
 </head>
 
 <body
