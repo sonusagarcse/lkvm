@@ -42,7 +42,9 @@ if (isset($_GET['toggle_status']) && isset($_GET['id'])) {
 }
 
 if (isset($_GET['msg']) && $_GET['msg'] === 'updated') {
-    $message = "Blog post status updated successfully!";
+    $message = "Blog post updated successfully!";
+} elseif (isset($_GET['msg']) && $_GET['msg'] === 'created') {
+    $message = "New blog post published successfully!";
 }
 
 // Filters & Search
@@ -375,6 +377,10 @@ require_once 'includes/header.php';
         </div>
     <?php endif; ?>
 </div>
+
+<?php if (isset($_GET['msg']) && $_GET['msg'] === 'created'): ?>
+<script>try { localStorage.removeItem('lkvm_blog_draft_add'); } catch (e) {}</script>
+<?php endif; ?>
 
 <?php require_once 'includes/footer.php'; ?>
 

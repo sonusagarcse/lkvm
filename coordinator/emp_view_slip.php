@@ -11,11 +11,14 @@ if (!isset($_GET['id'])) {
     die("Invalid request.");
 }
 
-$slip_id = intval($_GET['id']);
+$slip_id = intval($_GET['id'] ?? 0);
 
-// Fetch slip and employee details
-$query = mysqli_query($con, "SELECT s.*, e.name, e.designation, e.base_salary, e.emp_no as employee_number FROM emp_salary_slips s JOIN employees e ON s.emp_no = e.emp_no WHERE s.id=$slip_id");
-$slip = mysqli_fetch_assoc($query);
+// Fetch slip and employee details (Prepared Statement)
+$stmt = $con->prepare("SELECT s.*, e.name, e.designation, e.base_salary, e.emp_no as employee_number FROM emp_salary_slips s JOIN employees e ON s.emp_no = e.emp_no WHERE s.id = ?");
+$stmt->bind_param("i", $slip_id);
+$stmt->execute();
+$slip = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
 if (!$slip) {
     die("Salary slip not found.");
@@ -31,9 +34,12 @@ $companyEmail = !empty($CONTACT_EMAIL) ? $CONTACT_EMAIL : "info@lkvmbihar.in";
 $companyPhone = !empty($CONTACT_MOBILE) ? $CONTACT_MOBILE : "+91 9523012888";
 
 // Fallback to Branch details if global settings are empty (optional, but keep it robust)
-$coord_id = $_SESSION['coord_id'];
-$branch_query = mysqli_query($con, "SELECT b.* FROM branch b JOIN admin_login a ON b.id = a.bid WHERE a.id = $coord_id");
-$branch = mysqli_fetch_assoc($branch_query);
+$coord_id = intval($_SESSION['coord_id'] ?? 0);
+$bStmt = $con->prepare("SELECT b.* FROM branch b JOIN admin_login a ON b.id = a.bid WHERE a.id = ?");
+$bStmt->bind_param("i", $coord_id);
+$bStmt->execute();
+$branch = $bStmt->get_result()->fetch_assoc();
+$bStmt->close();
 
 if ($branch && empty($SITE_NAME)) {
     $companyName = $branch['bname'];
@@ -56,7 +62,7 @@ $logoPath = "../images/Logo 1.png"; // Default logo
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Salary Slip - <?php echo $slip['name']; ?></title>
+    <title>Salary Slip - <?php echo htmlspecialchars($slip['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {

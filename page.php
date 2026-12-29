@@ -20,7 +20,7 @@ if ($result->num_rows > 0) {
 }
 ?>
 <!doctype html>
-<html lang="en-US">
+<html lang="en-IN">
 <head>
     <?php
     $custom_seo = true;
@@ -29,14 +29,20 @@ if ($result->num_rows > 0) {
     $page_seo_desc = htmlspecialchars(mb_substr(trim(strip_tags($res['des'] ?? '')), 0, 160));
     $page_canonical = $SITE_URL . '/' . urlencode($res['slug']);
     ?>
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <title><?php echo $page_seo_title; ?></title>
     <meta name="description" content="<?php echo $page_seo_desc; ?>">
     <link rel="canonical" href="<?php echo htmlspecialchars($page_canonical); ?>">
+    <meta property="og:locale" content="en_IN">
     <meta property="og:type" content="website">
     <meta property="og:url" content="<?php echo htmlspecialchars($page_canonical); ?>">
     <meta property="og:title" content="<?php echo $page_seo_title; ?>">
     <meta property="og:description" content="<?php echo $page_seo_desc; ?>">
     <meta property="og:image" content="<?php echo !empty($settings['og_image']) ? htmlspecialchars($settings['og_image']) : $SITE_URL . '/images/logo.png'; ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?php echo $page_seo_title; ?>">
+    <meta name="twitter:description" content="<?php echo $page_seo_desc; ?>">
+    <meta name="twitter:image" content="<?php echo !empty($settings['og_image']) ? htmlspecialchars($settings['og_image']) : $SITE_URL . '/images/logo.png'; ?>">
 
     <style id='eikra-style-inline-css' type='text/css'>
         .entry-banner {
@@ -110,7 +116,7 @@ if ($result->num_rows > 0) {
                                                             <div class="wpb_wrapper" style="min-height: 40vh;">
                                                                 <?php if ($res): ?>
                                                                     <?php if (!empty($res['des'])): ?>
-                                                                        <?php echo $res['des']; ?>
+                                                                        <?php echo preg_replace('/<(\/?)h1(\b[^>]*)>/i', '<$1h2$2>', $res['des']); ?>
                                                                     <?php else: ?>
                                                                         <p>Content for this page is coming soon. Please check back later for updated information.</p>
                                                                     <?php endif; ?>

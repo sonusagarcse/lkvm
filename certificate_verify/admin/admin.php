@@ -99,7 +99,11 @@ if ($res) {
       <td><?= ((int)$r['download_allowed']) ? 'Allowed' : 'Blocked' ?></td>
       <td class="d-flex gap-2">
         <a class="btn btn-sm btn-outline-secondary" href="edit_certificate.php?id=<?= $r['id'] ?>">Edit</a>
-        <a class="btn btn-sm btn-outline-danger" href="delete_certificate.php?id=<?= $r['id'] ?>" onclick="return confirm('Delete this record?')">Delete</a>
+        <form method="post" action="delete_certificate.php" class="d-inline" onsubmit="return confirm('Delete this record?')">
+          <input type="hidden" name="csrf_token" value="<?= e($_SESSION['cert_csrf'] ?? '') ?>">
+          <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
         <a class="btn btn-sm btn-outline-primary" href="../verify.php?reg_no=<?= urlencode($r['reg_no']) ?>" target="_blank">View</a>
 
         <?php if (!empty($r['pdf_path'])): ?>

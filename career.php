@@ -29,11 +29,56 @@ $msg = $_GET['msg'] ?? '';
 $error = $_GET['error'] ?? '';
 ?>
 <!doctype html>
-<html lang="en-US">
+<html lang="en-IN">
 <head>
-    <?php include('csslink.php'); ?>
-    <title>Current Job Openings - <?php echo $SITE_TITLE; ?></title>
+    <?php $custom_seo = true; include('csslink.php'); ?>
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <title>Current Job Openings | <?php echo htmlspecialchars($SITE_NAME ?? 'LKVM'); ?></title>
     <meta name="description" content="Browse through our open positions below. Click Apply Now to load your role directly into the application form.">
+    <link rel="canonical" href="<?php echo htmlspecialchars($SITE_URL . '/career'); ?>">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Current Job Openings | <?php echo htmlspecialchars($SITE_NAME ?? 'LKVM'); ?>">
+    <meta property="og:description" content="Browse through our open positions below. Click Apply Now to load your role directly into the application form.">
+    <meta property="og:url" content="<?php echo htmlspecialchars($SITE_URL . '/career'); ?>">
+    <meta property="og:image" content="<?php echo $SITE_URL; ?>/images/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Current Job Openings | <?php echo htmlspecialchars($SITE_NAME ?? 'LKVM'); ?>">
+    <meta name="twitter:description" content="Browse through our open positions below. Click Apply Now to load your role directly into the application form.">
+    <meta name="twitter:image" content="<?php echo $SITE_URL; ?>/images/logo.png">
+    <?php if (!empty($all_jobs)): ?>
+    <script type="application/ld+json">
+    <?php
+    $job_schemas = [];
+    foreach ($all_jobs as $j) {
+        $job_schemas[] = [
+            '@context' => 'https://schema.org',
+            '@type' => 'JobPosting',
+            'title' => $j['title'] ?? '',
+            'description' => strip_tags($j['description'] ?? ($j['title'] ?? '')),
+            'hiringOrganization' => [
+                '@type' => 'Organization',
+                'name' => $SITE_NAME ?? 'Lok Kala Vikas Manch (LKVM)',
+                'sameAs' => $SITE_URL,
+                'logo' => $SITE_URL . '/images/logo.png',
+            ],
+            'jobLocation' => [
+                '@type' => 'Place',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'addressRegion' => 'Bihar',
+                    'addressCountry' => 'IN',
+                    'streetAddress' => $j['location'] ?? 'Bihar',
+                ],
+            ],
+            'employmentType' => strtoupper(str_replace([' ', '-'], '_', $j['job_type'] ?? 'FULL_TIME')),
+            'datePosted' => !empty($j['created_at']) ? date('Y-m-d', strtotime($j['created_at'])) : date('Y-m-d'),
+        ];
+    }
+    echo json_encode($job_schemas, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    ?>
+    </script>
+    <?php endif; ?>
     <style id='eikra-style-inline-css' type='text/css'>
         .entry-banner {
             background: linear-gradient(rgba(0, 33, 71, 0.88), rgba(0, 33, 71, 0.92)), url('images/banner.jpg') no-repeat scroll center center / cover;

@@ -11,11 +11,14 @@ if (!isset($_GET['id'])) {
     die("Invalid request.");
 }
 
-$slip_id = intval($_GET['id']);
+$slip_id = intval($_GET['id'] ?? 0);
 
-// Fetch slip and employee details
-$query = mysqli_query($con, "SELECT s.*, e.name, e.designation, e.base_salary FROM emp_salary_slips s JOIN employees e ON s.emp_no = e.emp_no WHERE s.id=$slip_id");
-$slip = mysqli_fetch_assoc($query);
+// Fetch slip and employee details (Prepared Statement)
+$stmt = $con->prepare("SELECT s.*, e.name, e.designation, e.base_salary FROM emp_salary_slips s JOIN employees e ON s.emp_no = e.emp_no WHERE s.id = ?");
+$stmt->bind_param("i", $slip_id);
+$stmt->execute();
+$slip = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
 if (!$slip) {
     die("Salary slip not found.");

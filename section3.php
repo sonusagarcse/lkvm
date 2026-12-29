@@ -40,7 +40,7 @@ position: relative;
 		  <a class="example-image-link" href="<?php echo htmlspecialchars($link['link']); ?>" data-lightbox="example-set">
 		  <div class="img-box" style="background:#fff; border: dotted 5px #fff; box-shadow: 0px 0px 3px 0px #9d9d9d; padding:20px; height:170px;">
 		  <center>
-		  <img src="images/<?php echo htmlspecialchars($link['icon']); ?>" style="width:<?php echo (strpos($link['icon'], 'talk') !== false) ? '120px' : '80px'; ?>; height:80px; object-fit: contain;">
+		  <img src="images/<?php echo htmlspecialchars($link['icon']); ?>" alt="<?php echo htmlspecialchars($link['title'] ?? 'Partner Logo'); ?>" loading="lazy" decoding="async" style="width:<?php echo (strpos($link['icon'], 'talk') !== false) ? '120px' : '80px'; ?>; height:80px; object-fit: contain;">
 		  <h3 style="text-align:center; font-weight:700; margin:0px; vertical-align:middle; font-size:15px; color:#993366;"><?php echo htmlspecialchars($link['title']); ?></h3>
 		  </center>
 		  </div>

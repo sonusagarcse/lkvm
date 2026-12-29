@@ -82,6 +82,7 @@ background-image: url("images/preloader.gif");
 </div>
 
 <form id="donate-form" class="contact-us-form" autocomplete="off">
+	<?php echo csrf_field(); ?>
 	<div class="row">
 		<div class="col-lg-6 col-md-6 col-sm-6">
 			<div class="form-group">

@@ -7,21 +7,46 @@ header('Cache-Control: public, max-age=300');
 header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 300) . ' GMT');
 ?>
 <!doctype html>
-<html lang="en-US">
+<html lang="en-IN">
 
 <head>
     <?php include('csslink.php'); ?>
-    <!-- Organization Structured Data -->
+    <!-- Organization & Sitelinks Searchbox Structured Data -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "EducationalOrganization",
-        "name": <?php echo json_encode($SITE_NAME ?? 'Lok Kala Vikas Manch (LKVM)'); ?>,
-        "url": "<?php echo $SITE_URL; ?>",
-        "logo": "<?php echo $SITE_URL; ?>/images/logo.png",
-        "description": <?php echo json_encode($settings['meta_description'] ?? 'Lok Kala Vikas Manch (LKVM) provides computer education, digital literacy, and vocational training across Bihar.'); ?>
-    }
+    <?php echo json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'EducationalOrganization',
+                'name' => $SITE_NAME ?? 'Lok Kala Vikas Manch (LKVM)',
+                'url' => $SITE_URL,
+                'logo' => $SITE_URL . '/images/logo.png',
+                'description' => $settings['meta_description'] ?? 'Lok Kala Vikas Manch (LKVM) provides computer education, digital literacy, and vocational training across Bihar.',
+                'telephone' => $CONTACT_MOBILE ?? '+91 9523012888',
+                'email' => $CONTACT_EMAIL ?? 'info@lkvmbihar.in',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => $ADDRESS ?? 'Lok Kala Bhawan, Gewalganj, Imamganj',
+                    'addressLocality' => 'Gaya',
+                    'addressRegion' => 'Bihar',
+                    'postalCode' => '824206',
+                    'addressCountry' => 'IN',
+                ],
+            ],
+            [
+                '@type' => 'WebSite',
+                'name' => $SITE_NAME ?? 'Lok Kala Vikas Manch (LKVM)',
+                'url' => $SITE_URL,
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => $SITE_URL . '/blog?q={search_term_string}',
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>
     </script>
+    <script data-cfasync="false" src="https://afders.org/1/d54e8234aee8f7122cbd91b05b41b557"></script>
 </head>
 
 <body
@@ -40,7 +65,7 @@ header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 300) . ' GMT');
                                 <article id="post-54" class="post-54 page type-page status-publish hentry">
                                     <div class="entry-content">
                                         <?php include('section1.php'); ?>
-                                        <?//php include('section2.php'); ?>
+                                        <?php // include('section2.php'); ?>
                                         <?php include('section_projects.php'); ?>
                                         <?php include('section3.php'); ?>
                                         <?php include('section4.php'); ?>
@@ -49,7 +74,7 @@ header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 300) . ' GMT');
 
                                         <?php include('section7.php'); ?>
                                          <?php include('section_recent_students.php'); ?>
-                                        <?//php include('section8.php'); ?>
+                                        <?php // include('section8.php'); ?>
                                         <?php include('section6.php'); ?>
                                         <?php include('section9.php'); ?>
                                     </div>

@@ -6,9 +6,10 @@ require_once 'connection.php';
 <!doctype html>
 <html lang="en-US">
 <head>
-    <?php include('csslink.php'); ?>
-    <title>Refund &amp; Cancellation Policy - <?php echo $SITE_TITLE; ?></title>
+    <?php $custom_seo = true; include('csslink.php'); ?>
+    <title>Refund &amp; Cancellation Policy | <?php echo htmlspecialchars($SITE_NAME ?? 'LKVM'); ?></title>
     <meta name="description" content="Refund and Cancellation Policy for donations, student admission fees, and courses at Lok Kala Vikas Manch (LKVM).">
+    <link rel="canonical" href="<?php echo htmlspecialchars($SITE_URL . '/refund'); ?>">
     <style id='eikra-style-inline-css' type='text/css'>
         .entry-banner {
             background: linear-gradient(rgba(0, 33, 71, 0.88), rgba(0, 33, 71, 0.92)), url('images/banner.jpg') no-repeat scroll center center / cover;

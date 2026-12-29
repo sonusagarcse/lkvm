@@ -129,10 +129,10 @@ if ($active_category) {
 }
 ?>
 <!doctype html>
-<html lang="en-US">
+<html lang="en-IN">
 
 <head>
-    <?php include('csslink.php'); ?>
+    <?php $custom_seo = true; include('csslink.php'); ?>
     <!-- Google Fonts for Modern Warm Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,13 +141,34 @@ if ($active_category) {
     <!-- FontAwesome 6 Free for Sharp Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <title><?php echo $page_title; ?> | <?php echo htmlspecialchars($SITE_NAME); ?></title>
     <meta name="description" content="<?php echo htmlspecialchars($page_desc); ?>">
     <link rel="canonical" href="<?php echo htmlspecialchars($canonical_url); ?>">
+    <meta property="og:locale" content="en_IN">
     <meta property="og:title" content="<?php echo $page_title; ?> | <?php echo htmlspecialchars($SITE_NAME); ?>">
     <meta property="og:description" content="<?php echo htmlspecialchars($page_desc); ?>">
     <meta property="og:url" content="<?php echo htmlspecialchars($canonical_url); ?>">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="<?php echo $SITE_URL; ?>/images/logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?php echo $page_title; ?> | <?php echo htmlspecialchars($SITE_NAME); ?>">
+    <meta name="twitter:description" content="<?php echo htmlspecialchars($page_desc); ?>">
+    <meta name="twitter:image" content="<?php echo $SITE_URL; ?>/images/logo.png">
+    <script type="application/ld+json">
+    <?php echo json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'Blog',
+        'name' => $page_title . ' | ' . ($SITE_NAME ?? 'LKVM'),
+        'description' => $page_desc,
+        'url' => $canonical_url,
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => $SITE_NAME ?? 'LKVM',
+            'logo' => ['@type' => 'ImageObject', 'url' => $SITE_URL . '/images/logo.png'],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>
+    </script>
 
     <style>
         :root {

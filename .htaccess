@@ -44,7 +44,7 @@ RewriteRule ^([a-zA-Z0-9-]+)/?$ page.php?slug=$1 [QSA,L]
 </Else>
 
 # Protect sensitive system files and folders
-RewriteCond %{REQUEST_URI} \.(env|git|gitignore|sql|zip|tar|gz|log|bak|old|tmp|yml|yaml)$ [NC]
+RewriteCond %{REQUEST_URI} \.(env|git|gitignore|sql|zip|tar|gz|log|bak|old|tmp|yml|yaml|md|lock)$ [NC]
 RewriteRule ^ - [F]
 
 RewriteCond %{REQUEST_URI} (SQL\sFiles|quarantine|cache) [NC]
@@ -68,6 +68,8 @@ RewriteRule ^ - [F]
     ExpiresByType image/jpeg "access plus 1 year"
     ExpiresByType image/gif "access plus 1 year"
     ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
     ExpiresByType text/css "access plus 1 month"
     ExpiresByType application/javascript "access plus 1 month"
 </IfModule>

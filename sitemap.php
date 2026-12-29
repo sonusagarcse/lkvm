@@ -42,6 +42,56 @@ echo '<?xml version="1.0" encoding="UTF-8"?>';
         <priority>0.7</priority>
         <changefreq>monthly</changefreq>
     </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/photo_gallery</loc>
+        <priority>0.7</priority>
+        <changefreq>weekly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/video_gallery</loc>
+        <priority>0.7</priority>
+        <changefreq>weekly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/news</loc>
+        <priority>0.8</priority>
+        <changefreq>weekly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/event</loc>
+        <priority>0.8</priority>
+        <changefreq>weekly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/study_materials</loc>
+        <priority>0.7</priority>
+        <changefreq>weekly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/skill_development</loc>
+        <priority>0.7</priority>
+        <changefreq>monthly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/education</loc>
+        <priority>0.7</priority>
+        <changefreq>monthly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/health</loc>
+        <priority>0.7</priority>
+        <changefreq>monthly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/livelihood</loc>
+        <priority>0.7</priority>
+        <changefreq>monthly</changefreq>
+    </url>
+    <url>
+        <loc><?php echo htmlspecialchars($SITE_URL); ?>/environment</loc>
+        <priority>0.7</priority>
+        <changefreq>monthly</changefreq>
+    </url>
 
     <!-- Mandatory Legal & Policy Pages (AdSense Compliance) -->
     <url>

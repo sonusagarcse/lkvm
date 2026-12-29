@@ -34,6 +34,10 @@ $coordCount = mysqli_fetch_assoc($coordQuery)['total'] ?? 0;
 $enquiryQuery = mysqli_query($con, "SELECT COUNT(*) as total FROM contact");
 $enquiryCount = mysqli_fetch_assoc($enquiryQuery)['total'] ?? 0;
 
+// Count Real Human Visitors Today (excluding bots & localhost)
+$todayVisitorQuery = mysqli_query($con, "SELECT COUNT(DISTINCT COALESCE(NULLIF(visitor_id, ''), ip_address)) as total FROM visitor_logs WHERE is_bot = 0 AND ip_address NOT IN ('127.0.0.1', '::1', 'localhost') AND visit_date = CURDATE()");
+$todayHumanVisitors = $todayVisitorQuery ? (mysqli_fetch_assoc($todayVisitorQuery)['total'] ?? 0) : 0;
+
 // Fetch Course Distribution Data for charts
 $courseDistQuery = mysqli_query($con, "SELECT c.name as course_name, COUNT(r.id) as total FROM registration r LEFT JOIN courses c ON r.course = c.id GROUP BY r.course");
 $courseLabels = [];
@@ -189,6 +193,20 @@ $trendTotals = array_reverse($trendTotals);
                 </div>
                 <h3><?php echo $inactiveStudentCount; ?></h3>
                 <a href="students" class="stretched-link"></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real Visitors Today -->
+    <div class="col">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted fw-bold small">Real Visitors Today</span>
+                    <div class="stat-icon card-info"><i class="fas fa-user-check"></i></div>
+                </div>
+                <h3><?php echo number_format((int)$todayHumanVisitors); ?></h3>
+                <a href="visitors" class="stretched-link"></a>
             </div>
         </div>
     </div>

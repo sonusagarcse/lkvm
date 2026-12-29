@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="en-IN">
 <head>
 <?php
 
@@ -34,7 +34,7 @@ background-image: url("images/preloader.gif");
 </style>
 </head>
 <body class="home page-template-default page page-id-54 wp-embed-responsive theme-eikra woocommerce-no-js Eikra-version-4.4.6 header-style-9 footer-style-2 has-topbar topbar-style-7 no-sidebar rt-course-grid-view product-grid-view wpb-js-composer js-comp-ver-6.9.0 vc_responsive">
-<?//php include('loader.php');?>
+<?php // include('loader.php');?>
 <div id="page" class="site">
 <?php include('header.php'); ?>
 
@@ -63,7 +63,11 @@ background-image: url("images/preloader.gif");
 <div class="wpb_text_column wpb_content_element " >
 <div class="wpb_wrapper">
 <?php if ($res && $res['des']): ?>
-<p><?php echo $res['des']; ?></p>
+<?php
+// Ensure strictly ONE <h1> per page for SEO by demoting inner <h1> tags to <h2>
+$about_body = preg_replace('/<(\/?)h1(\b[^>]*)>/i', '<$1h2$2>', $res['des']);
+echo $about_body;
+?>
 <?php
 else: ?>
 <p>Welcome to <?php echo $SITE_NAME; ?>. We are dedicated to providing quality education and training programs to help you achieve your goals. Our experienced instructors and comprehensive curriculum ensure that you receive the best learning experience.</p>

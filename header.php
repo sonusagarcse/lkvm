@@ -40,7 +40,6 @@ $dynamic_menu_html .= '
 <li class="menu-item"><a href="'.$SITE_URL.'/blog">Blog</a></li>
 <li class="menu-item"><a href="'.$SITE_URL.'/contact_us.php">Contact us</a></li>
 <li class="menu-item"><a href="'.$SITE_URL.'/donate_us.php" class="donate-blink-btn" style="background:#fdc800; color:#002147; font-weight:700; padding:10px 16px; border-radius:10px; animation: donatePulse 1.2s infinite ease-in-out;">Donate us</a></li>
-<style>@keyframes donatePulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(253, 200, 0, 0.7); } 50% { opacity: 0.65; box-shadow: 0 0 12px 4px rgba(253, 200, 0, 0.85); } }</style>
 ';
 ?>
 <header id="masthead" class="site-header">
@@ -100,29 +99,16 @@ $dynamic_menu_html .= '
             <div class="site-logo-section">
                 <div class="site-branding">
                     <a class="dark-logo" href="<?php echo $SITE_URL; ?>/index">
-                        <img src="<?php echo $SITE_URL; ?>/images/logo.png" alt="<?php echo $SITE_TITLE; ?> Logo/" style="height:70px;">
+                        <img src="<?php echo $SITE_URL; ?>/images/logo.png" alt="<?php echo htmlspecialchars($SITE_NAME ?? 'LKVM', ENT_QUOTES, 'UTF-8'); ?> Logo" style="height:70px;">
                     </a>
                     <a class="light-logo" href="<?php echo $SITE_URL; ?>/index">
-                        <img src="<?php echo $SITE_URL; ?>/images/logo.png" alt="<?php echo $SITE_TITLE; ?> Logo/" style="height:70px;">
+                        <img src="<?php echo $SITE_URL; ?>/images/logo.png" alt="<?php echo htmlspecialchars($SITE_NAME ?? 'LKVM', ENT_QUOTES, 'UTF-8'); ?> Logo" style="height:70px;">
                     </a>
                 </div>
                 <style>
-                    blink {
-                        animation: 2s linear infinite condemned_blink_effect;
-                    }
-
-                    @keyframes condemned_blink_effect {
-                        0% {
-                            visibility: hidden;
-                        }
-
-                        50% {
-                            visibility: hidden;
-                        }
-
-                        100% {
-                            visibility: visible;
-                        }
+                    @keyframes donatePulse {
+                        0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(253, 200, 0, 0.7); }
+                        50% { opacity: 0.65; box-shadow: 0 0 12px 4px rgba(253, 200, 0, 0.85); }
                     }
                 </style>
 

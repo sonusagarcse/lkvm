@@ -118,7 +118,7 @@ $page_title = "404 - Page Not Found";
 </head>
 <body class="error404 theme-eikra header-style-9 footer-style-2">
     <div id="page" class="site">
-        <?php include('header.php'); ?>
+        <?php $skip_visitor_tracking = true; include('header.php'); ?>
         
         <main id="content" class="site-content">
             <div class="error-area">

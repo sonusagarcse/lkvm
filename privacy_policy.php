@@ -6,9 +6,10 @@ require_once 'connection.php';
 <!doctype html>
 <html lang="en-US">
 <head>
-    <?php include('csslink.php'); ?>
-    <title>Privacy Policy - <?php echo $SITE_TITLE; ?></title>
+    <?php $custom_seo = true; include('csslink.php'); ?>
+    <title>Privacy Policy | <?php echo htmlspecialchars($SITE_NAME ?? 'LKVM'); ?></title>
     <meta name="description" content="Privacy Policy for Lok Kala Vikas Manch (LKVM). Information about how we collect, use, protect personal data, and details regarding Google AdSense, cookies, and user rights.">
+    <link rel="canonical" href="<?php echo htmlspecialchars($SITE_URL . '/privacy_policy'); ?>">
     <style id='eikra-style-inline-css' type='text/css'>
         .entry-banner {
             background: linear-gradient(rgba(0, 33, 71, 0.88), rgba(0, 33, 71, 0.92)), url('images/banner.jpg') no-repeat scroll center center / cover;

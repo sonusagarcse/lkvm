@@ -112,7 +112,7 @@ $sidebar_cats = mysqli_query($con, "
 $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, published_at FROM blogs WHERE status = 1 AND id != {$blog['id']} ORDER BY published_at DESC LIMIT 5");
 ?>
 <!doctype html>
-<html lang="en-US">
+<html lang="en-IN">
 
 <head>
     <?php 
@@ -128,6 +128,7 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <!-- Primary SEO Metadata -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <title><?php echo htmlspecialchars($article_title); ?></title>
     <meta name="description" content="<?php echo htmlspecialchars($meta_desc); ?>">
     <?php if (!empty($meta_keywords)): ?>
@@ -137,7 +138,7 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
     <link rel="canonical" href="<?php echo htmlspecialchars($canonical_url); ?>">
 
     <!-- Open Graph (Facebook / WhatsApp / LinkedIn) -->
-    <meta property="og:locale" content="en_US">
+    <meta property="og:locale" content="en_IN">
     <meta property="og:type" content="article">
     <meta property="og:title" content="<?php echo htmlspecialchars($article_title); ?>">
     <meta property="og:description" content="<?php echo htmlspecialchars($meta_desc); ?>">
@@ -190,6 +191,22 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
             }
         }
     }
+    </script>
+
+    <!-- BreadcrumbList Structured Data -->
+    <script type="application/ld+json">
+    <?php
+    $bc_items = [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $SITE_URL . '/'],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => $SITE_URL . '/blog'],
+    ];
+    $bc_pos = 3;
+    if (!empty($blog['category_name'])) {
+        $bc_items[] = ['@type' => 'ListItem', 'position' => $bc_pos++, 'name' => $blog['category_name'], 'item' => $SITE_URL . '/blog/category/' . $blog['category_slug']];
+    }
+    $bc_items[] = ['@type' => 'ListItem', 'position' => $bc_pos, 'name' => $blog['title'], 'item' => $canonical_url];
+    echo json_encode(['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $bc_items], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    ?>
     </script>
 
     <style>
@@ -869,6 +886,75 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
             background: var(--lk-sky);
         }
 
+        /* Scroll offset for TOC jump links (clears sticky top bar) */
+        #article_content_body h2,
+        #article_content_body h3 {
+            scroll-margin-top: calc(var(--lk-sticky-top, 112px) + 12px);
+        }
+
+        /* Collapsible Table of Contents */
+        .toc-header-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            text-align: left;
+            outline: none;
+        }
+        .toc-header-toggle:focus {
+            outline: none;
+        }
+        .toc-toggle-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .toc-chevron {
+            transition: transform 0.25s ease;
+            font-size: 12px;
+        }
+        .toc-header-toggle[aria-expanded="true"] .toc-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Enable position: sticky inside #page (overrides css/style.css overflow: hidden) */
+        #page {
+            overflow-x: clip !important;
+            overflow-y: visible !important;
+        }
+
+        /* Sticky Recent Articles + Need Course Guidance on laptop/desktop (clears sticky top bar) */
+        @media (min-width: 992px) {
+            .sidebar-sticky-group {
+                position: -webkit-sticky;
+                position: sticky;
+                top: var(--lk-sticky-top, 112px);
+                z-index: 10;
+                max-height: calc(100vh - var(--lk-sticky-top, 112px) - 20px);
+                overflow-y: auto;
+                scrollbar-width: thin;
+                scrollbar-color: #cbd5e1 transparent;
+                padding-right: 4px;
+            }
+            .sidebar-sticky-group::-webkit-scrollbar {
+                width: 5px;
+            }
+            .sidebar-sticky-group::-webkit-scrollbar-thumb {
+                background-color: #cbd5e1;
+                border-radius: 99px;
+            }
+            .sidebar-sticky-group .sidebar-widget:last-child {
+                margin-bottom: 0;
+            }
+        }
+
         @media (max-width: 767px) {
             .article-card {
                 padding: 24px 18px;
@@ -932,13 +1018,18 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
                                  class="article-featured-media">
                         <?php endif; ?>
 
-                        <!-- Auto-Generated Table of Contents -->
-                        <div id="article_toc_box" class="d-none mb-4 p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="fw-bold text-dark" style="font-size: 14.5px;"><i class="fas fa-list-ul text-primary me-2"></i>Table of Contents</span>
-                                <button type="button" class="btn btn-sm btn-link text-muted text-decoration-none p-0" onclick="document.getElementById('article_toc_list').classList.toggle('d-none')">Toggle</button>
-                            </div>
-                            <ul id="article_toc_list" class="list-unstyled mb-0 ps-2" style="font-size: 14px; line-height: 1.8;"></ul>
+                        <!-- Auto-Generated Table of Contents (Default Closed) -->
+                        <div id="article_toc_box" class="d-none mb-4 p-3 rounded-4" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;">
+                            <button type="button" id="article_toc_toggle" class="toc-header-toggle" aria-expanded="false" aria-controls="article_toc_list">
+                                <span class="fw-bold text-dark" style="font-size: 14.5px; font-weight: 700;">
+                                    <i class="fas fa-list-ul text-primary me-2" style="margin-right: 8px;"></i>Table of Contents
+                                </span>
+                                <span class="toc-toggle-meta">
+                                    <span id="article_toc_label">Show</span>
+                                    <i class="fas fa-chevron-down toc-chevron"></i>
+                                </span>
+                            </button>
+                            <ul id="article_toc_list" class="list-unstyled d-none mb-0 ps-2 mt-3" style="font-size: 14px; line-height: 1.85; border-top: 1px solid #e2e8f0; padding-top: 10px; padding-left: 8px;"></ul>
                         </div>
 
                         <!-- Full Content -->
@@ -1081,41 +1172,44 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
                         </div>
                     </div>
 
-                    <!-- Recent Articles Widget -->
-                    <div class="sidebar-widget">
-                        <h4 class="widget-title"><i class="fas fa-clock"></i>Recent Articles</h4>
-                        <div>
-                            <?php while ($srec = mysqli_fetch_assoc($sidebar_recent)): ?>
-                                <?php
-                                $srec_img = !empty($srec['featured_image']) && file_exists('uploads/' . $srec['featured_image'])
-                                    ? $SITE_URL . '/uploads/' . htmlspecialchars($srec['featured_image'])
-                                    : $SITE_URL . '/images/banner.jpg';
-                                ?>
-                                <a href="<?php echo $SITE_URL; ?>/blog/<?php echo htmlspecialchars($srec['slug']); ?>" class="sidebar-recent-card">
-                                    <img src="<?php echo $srec_img; ?>" alt="<?php echo htmlspecialchars($srec['title']); ?>" class="sidebar-recent-thumb" loading="lazy">
-                                    <div class="sidebar-recent-info">
-                                        <h6 class="sidebar-recent-title">
-                                            <?php echo htmlspecialchars($srec['title']); ?>
-                                        </h6>
-                                        <span class="sidebar-recent-date">
-                                            <i class="far fa-calendar-alt"></i><?php echo date('M d, Y', strtotime($srec['published_at'])); ?>
-                                        </span>
-                                    </div>
-                                </a>
-                            <?php endwhile; ?>
+                    <!-- Sticky Group on Laptop/Desktop: Recent Articles + Need Course Guidance -->
+                    <div class="sidebar-sticky-group">
+                        <!-- Recent Articles Widget -->
+                        <div class="sidebar-widget">
+                            <h4 class="widget-title"><i class="fas fa-clock"></i>Recent Articles</h4>
+                            <div>
+                                <?php while ($srec = mysqli_fetch_assoc($sidebar_recent)): ?>
+                                    <?php
+                                    $srec_img = !empty($srec['featured_image']) && file_exists('uploads/' . $srec['featured_image'])
+                                        ? $SITE_URL . '/uploads/' . htmlspecialchars($srec['featured_image'])
+                                        : $SITE_URL . '/images/banner.jpg';
+                                    ?>
+                                    <a href="<?php echo $SITE_URL; ?>/blog/<?php echo htmlspecialchars($srec['slug']); ?>" class="sidebar-recent-card">
+                                        <img src="<?php echo $srec_img; ?>" alt="<?php echo htmlspecialchars($srec['title']); ?>" class="sidebar-recent-thumb" loading="lazy">
+                                        <div class="sidebar-recent-info">
+                                            <h6 class="sidebar-recent-title">
+                                                <?php echo htmlspecialchars($srec['title']); ?>
+                                            </h6>
+                                            <span class="sidebar-recent-date">
+                                                <i class="far fa-calendar-alt"></i><?php echo date('M d, Y', strtotime($srec['published_at'])); ?>
+                                            </span>
+                                        </div>
+                                    </a>
+                                <?php endwhile; ?>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Student Helpline / Quick Info -->
-                    <div class="sidebar-widget text-center" style="background: linear-gradient(135deg, #001f42 0%, #0284c7 100%); color: #ffffff;">
-                        <div class="rounded-circle text-white mx-auto mb-3" style="background: rgba(255,255,255,0.15); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-headset fa-lg text-warning"></i>
+                        <!-- Student Helpline / Quick Info -->
+                        <div class="sidebar-widget text-center" style="background: linear-gradient(135deg, #001f42 0%, #0284c7 100%); color: #ffffff;">
+                            <div class="rounded-circle text-white mx-auto mb-3" style="background: rgba(255,255,255,0.15); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-headset fa-lg text-warning"></i>
+                            </div>
+                            <h5 class="fw-bold text-white mb-2">Need Course Guidance?</h5>
+                            <p class="small text-white-50 mb-3" style="line-height: 1.6;">Speak with our academic counselors for admission and training program details.</p>
+                            <a href="tel:<?php echo $CONTACT_MOBILE; ?>" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm" style="color: #002147;">
+                                <i class="fas fa-phone-alt" style="margin-right: 6px;"></i> Call Now
+                            </a>
                         </div>
-                        <h5 class="fw-bold text-white mb-2">Need Course Guidance?</h5>
-                        <p class="small text-white-50 mb-3" style="line-height: 1.6;">Speak with our academic counselors for admission and training program details.</p>
-                        <a href="tel:<?php echo $CONTACT_MOBILE; ?>" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm" style="color: #002147;">
-                            <i class="fas fa-phone-alt" style="margin-right: 6px;"></i> Call Now
-                        </a>
                     </div>
                 </aside>
             </div>
@@ -1139,7 +1233,17 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
         var contentEl = document.getElementById('article_content_body');
         var tocBox = document.getElementById('article_toc_box');
         var tocList = document.getElementById('article_toc_list');
+        var tocToggle = document.getElementById('article_toc_toggle');
+        var tocLabel = document.getElementById('article_toc_label');
         if (!contentEl || !tocBox || !tocList) return;
+
+        if (tocToggle) {
+            tocToggle.addEventListener('click', function() {
+                var isClosed = tocList.classList.toggle('d-none');
+                tocToggle.setAttribute('aria-expanded', isClosed ? 'false' : 'true');
+                if (tocLabel) tocLabel.textContent = isClosed ? 'Show' : 'Hide';
+            });
+        }
 
         var headings = contentEl.querySelectorAll('h2, h3');
         if (headings.length >= 2) {
@@ -1168,6 +1272,37 @@ $sidebar_recent = mysqli_query($con, "SELECT id, title, slug, featured_image, pu
                 tocBox.classList.remove('d-none');
             }
         }
+        function updateStickyHeaderOffset() {
+            if (window.innerWidth < 992) return;
+            var stickyHeader = document.getElementById('sticky-header-wrapper');
+            var headerHeight = 96;
+            if (stickyHeader && stickyHeader.offsetHeight > 0) {
+                headerHeight = stickyHeader.getBoundingClientRect().height;
+            } else {
+                var masthead = document.querySelector('.masthead-container');
+                if (masthead && masthead.offsetHeight > 0) {
+                    headerHeight = masthead.offsetHeight;
+                }
+            }
+            var offset = Math.ceil(headerHeight) + 18;
+            var current = document.documentElement.style.getPropertyValue('--lk-sticky-top');
+            if (current !== offset + 'px') {
+                document.documentElement.style.setProperty('--lk-sticky-top', offset + 'px');
+            }
+        }
+        updateStickyHeaderOffset();
+        window.addEventListener('load', updateStickyHeaderOffset);
+        window.addEventListener('resize', updateStickyHeaderOffset);
+        var stickyTicking = false;
+        window.addEventListener('scroll', function() {
+            if (!stickyTicking) {
+                window.requestAnimationFrame(function() {
+                    updateStickyHeaderOffset();
+                    stickyTicking = false;
+                });
+                stickyTicking = true;
+            }
+        }, { passive: true });
     });
     </script>
 </body>

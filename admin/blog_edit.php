@@ -180,6 +180,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['save_blog']) || isse
 
                 if ($stmt->execute()) {
                     $stmt->close();
+                    // Notify Bing / DuckDuckGo / Yandex instantly via IndexNow (skipped on localhost)
+                    if ($status === 1 && file_exists(__DIR__ . '/../includes/indexnow_helper.php')) {
+                        require_once __DIR__ . '/../includes/indexnow_helper.php';
+                        ping_indexnow([
+                            rtrim($SITE_URL, '/') . '/blog/' . $slug,
+                            rtrim($SITE_URL, '/') . '/blog',
+                        ], $SITE_URL);
+                    }
                     header("Location: blog_manage?msg=updated");
                     exit();
                 } else {
