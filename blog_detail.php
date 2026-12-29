@@ -55,15 +55,45 @@ if (!$blog) {
     exit();
 }
 
-// Increment unique view count per session
+// Increment view count ONLY for real unique human readers (exclude bots, localhost, and logged-in admins)
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 $view_key = 'viewed_blog_' . $blog['id'];
-if (!isset($_SESSION[$view_key])) {
-    mysqli_query($con, "UPDATE blogs SET views = views + 1 WHERE id = {$blog['id']}");
+$bv_ip = function_exists('firewall_get_client_ip') ? firewall_get_client_ip() : ($_SERVER['REMOTE_ADDR'] ?? '');
+$bv_ua = trim((string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+$bv_is_local = in_array($bv_ip, ['127.0.0.1', '::1', 'localhost'], true);
+$bv_is_admin = !empty($_SESSION['admin_id']);
+$bv_is_bot = ($bv_ua === '' || strlen($bv_ua) < 12 || preg_match('/bot|crawl|spider|slurp|mediapartners|adsbot|facebookexternalhit|whatsapp|telegram|twitterbot|linkedinbot|preview|curl|wget|python|java|go-http|axios|node|php|uptime|pingdom|monitor|headless|phantom|selenium|playwright|puppeteer|lighthouse|gtmetrix|bing|applebot|semrush|ahrefs|mj12|dotbot|yandex|baidu|duckduck|bytespider|petalbot|gptbot|claudebot|anthropic|chatgpt|ccbot|screaming|scanner|nikto|sqlmap|nmap|censys|shodan|zgrab|expanse|netcraft|checker|validator|fetch|scrape|archiver|ia_archiver|sogou|exabot|seznambot|rogerbot|dataforseo|barkrowler|amazonbot|oai-searchbot|meta-externalagent|meta-webindexer/i', $bv_ua));
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !$bv_is_bot && !$bv_is_local && !$bv_is_admin && !isset($_SESSION[$view_key])) {
+    $bv_vid = (isset($_COOKIE['lkvm_vid']) && preg_match('/^[a-f0-9]{32}$/', $_COOKIE['lkvm_vid']))
+        ? $_COOKIE['lkvm_vid']
+        : substr(hash('sha256', $bv_ip . '|' . $bv_ua), 0, 32);
+    $bv_page = '/blog/' . $blog['slug'];
+    $bv_today = date('Y-m-d');
+
+    // Ensure same unique reader isn't counted twice today even across fresh sessions
+    $already_today = false;
+    $bvChk = $con->prepare("SELECT id FROM visitor_logs WHERE (visitor_id = ? OR ip_address = ?) AND page_url = ? AND visit_date = ? LIMIT 1");
+    if ($bvChk) {
+        $bvChk->bind_param("ssss", $bv_vid, $bv_ip, $bv_page, $bv_today);
+        $bvChk->execute();
+        $bvChk->store_result();
+        $already_today = ($bvChk->num_rows > 0);
+        $bvChk->close();
+    }
+
+    if (!$already_today) {
+        $bvUpd = $con->prepare("UPDATE blogs SET views = views + 1 WHERE id = ?");
+        if ($bvUpd) {
+            $bvUpd->bind_param("i", $blog['id']);
+            $bvUpd->execute();
+            $bvUpd->close();
+        }
+        $blog['views']++;
+    }
     $_SESSION[$view_key] = true;
-    $blog['views']++;
 }
 
 // Reading time calculation (average 200 words per minute)

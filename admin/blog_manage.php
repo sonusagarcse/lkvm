@@ -86,12 +86,46 @@ $blogs_sql = "
 ";
 $blogs_result = mysqli_query($con, $blogs_sql);
 
+// Real unique human readers per blog slug from visitor_logs (bots & localhost excluded)
+$real_readers_by_slug = [];
+$total_real_blog_readers = 0;
+$rr_q = mysqli_query($con, "
+    SELECT page_url, COALESCE(NULLIF(visitor_id, ''), ip_address) AS vkey
+    FROM visitor_logs
+    WHERE is_bot = 0
+      AND ip_address NOT IN ('127.0.0.1', '::1', 'localhost')
+      AND (page_url LIKE '%/blog/%' OR page_url LIKE '%blog_detail%')
+      AND page_url NOT LIKE '%/blog/category/%'
+      AND page_url NOT LIKE '%/admin/%'
+");
+if ($rr_q) {
+    $seen_slug_vkey = [];
+    while ($rr = mysqli_fetch_assoc($rr_q)) {
+        $u = (string)$rr['page_url'];
+        $slug_match = '';
+        if (preg_match('#/blog/([a-zA-Z0-9_-]+)#', $u, $m)) {
+            $slug_match = $m[1];
+        } elseif (preg_match('#[?&]slug=([a-zA-Z0-9_-]+)#', $u, $m)) {
+            $slug_match = $m[1];
+        }
+        if ($slug_match !== '' && $slug_match !== 'category') {
+            $vk = $rr['vkey'];
+            $seen_slug_vkey[$slug_match][$vk] = true;
+        }
+    }
+    foreach ($seen_slug_vkey as $sl => $vmap) {
+        $cnt = count($vmap);
+        $real_readers_by_slug[$sl] = $cnt;
+        $total_real_blog_readers += $cnt;
+    }
+}
+
 // KPI Stats
 $stats = [
     'total' => mysqli_fetch_row(mysqli_query($con, "SELECT COUNT(*) FROM blogs"))[0] ?? 0,
     'published' => mysqli_fetch_row(mysqli_query($con, "SELECT COUNT(*) FROM blogs WHERE status = 1"))[0] ?? 0,
     'drafts' => mysqli_fetch_row(mysqli_query($con, "SELECT COUNT(*) FROM blogs WHERE status = 0"))[0] ?? 0,
-    'views' => mysqli_fetch_row(mysqli_query($con, "SELECT COALESCE(SUM(views), 0) FROM blogs"))[0] ?? 0,
+    'real_readers' => $total_real_blog_readers,
 ];
 
 // Fetch categories for filter dropdown
@@ -179,8 +213,8 @@ require_once 'includes/header.php';
         <div class="card border-0 shadow-sm rounded-4 p-3 bg-white" style="border-left: 4px solid #0284c7 !important;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <span class="text-uppercase small text-muted fw-bold" style="font-size: 0.72rem;">Total Blog Reads</span>
-                    <h3 class="fw-bold mb-0 text-dark"><?php echo number_format($stats['views']); ?></h3>
+                    <span class="text-uppercase small text-muted fw-bold" style="font-size: 0.72rem;">Real Readers</span>
+                    <h3 class="fw-bold mb-0 text-dark"><?php echo number_format($stats['real_readers']); ?></h3>
                 </div>
                 <div class="p-3 rounded-3 text-white" style="background: #0284c7;"><i class="fas fa-eye fa-lg"></i></div>
             </div>
@@ -279,10 +313,11 @@ require_once 'includes/header.php';
                                 <?php echo htmlspecialchars($blog['author_name'] ?? 'Admin'); ?>
                             </td>
 
-                            <!-- Reads / Views -->
+                            <!-- Reads / Views (Real Unique Readers only) -->
                             <td>
-                                <span class="badge bg-info bg-opacity-10 text-info px-2 py-1 rounded-pill">
-                                    <i class="fas fa-eye me-1"></i><?php echo number_format($blog['views']); ?>
+                                <?php $rr_count = $real_readers_by_slug[$blog['slug']] ?? 0; ?>
+                                <span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill" title="Real unique human readers (bots & localhost excluded)">
+                                    <i class="fas fa-user-check me-1"></i><?php echo number_format($rr_count); ?>
                                 </span>
                             </td>
 
